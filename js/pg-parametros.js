@@ -140,11 +140,12 @@
       tb.appendChild(h('tr', null,
         h('td', { class: 'in' }, C.textInput(o, 'n', { label: 'Tipo de espacio' })),
         ['luz', 'ups', 'rec', 'hvac'].map(k => h('td', { class: 'in' }, C.numInput(o, k, { vacio: 0, label: k, after: upd }))),
+        h('td', { class: 'in' }, C.numInput(o, 'wm2', { label: 'Carga global W/m²' })),
         h('td', { class: 'in' }, C.numInput(o, 'ash', { label: 'ASHRAE 90.1 W/m²', after: upd })), ratio));
     });
     root.appendChild(h('div', { class: 'tablewrap' }, h('table', { class: 'grid' },
       h('thead', null, h('tr', null, h('th', { class: 'in' }, 'Tipo de espacio'), h('th', { class: 'in' }, 'Alumbrado (' + P.refLight + ')'), h('th', { class: 'in' }, 'Contactos UPS'), h('th', { class: 'in' }, 'Contactos'), h('th', { class: 'in' }, 'HVAC'),
-        h('th', { class: 'in' }, 'ASHRAE 90.1-2019 alumbrado [W/m²]'), h('th', { class: 'calc' }, 'Diseño / ASHRAE'))), tb)));
+        h('th', { class: 'in' }, 'Carga global en locales comerciales [W/m²]'), h('th', { class: 'in' }, 'ASHRAE 90.1-2019 alumbrado [W/m²]'), h('th', { class: 'calc' }, 'Diseño / ASHRAE'))), tb)));
     root.appendChild(h('div', { class: 'toolbar' }, h('button', { class: 'btn', onclick: () => { P.ocupaciones.push({ id: 'u' + Store.uid(), n: 'Nuevo tipo', luz: 10, ups: 0, rec: 1, hvac: 0 }); Store.save(); render(); } }, '+ Agregar tipo de espacio')));
     root.appendChild(h('div', { class: 'card' }, h('h4', null, 'Revisión frente a ASHRAE'),
       h('ul', { class: 'notes-list' },

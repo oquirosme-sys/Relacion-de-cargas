@@ -25,11 +25,11 @@
     { id: 'serv_nivel', n: 'Áreas de servicio por nivel (hotel / edificio)', luz: 12, ups: 1, rec: 15, hvac: 50 },
     { id: 'hotel', n: 'Hoteles / moteles / apartamentos sin cocina', luz: 22, ups: 0, rec: 1, hvac: 0 },
     { id: 'oficina', n: 'Oficinas', luz: 39, ups: 0, rec: 11, hvac: 0 },
-    { id: 'tienda', n: 'Tiendas / comercio', luz: 33, ups: 0, rec: 1, hvac: 0 },
+    { id: 'tienda', n: 'Locales sencillos / tiendas', luz: 33, ups: 0, rec: 1, hvac: 0, wm2: 150 },
     { id: 'estac', n: 'Estacionamiento comercial', luz: 5, ups: 0, rec: 1, hvac: 0 },
     { id: 'bodega', n: 'Bodegas', luz: 3, ups: 0, rec: 1, hvac: 0 },
     { id: 'salones', n: 'Salones de reunión / auditorios', luz: 11, ups: 0, rec: 1, hvac: 0 },
-    { id: 'rest', n: 'Restaurantes', luz: 22, ups: 0, rec: 1, hvac: 0 },
+    { id: 'rest', n: 'Restaurantes', luz: 22, ups: 0, rec: 1, hvac: 0, wm2: 300 },
     { id: 'escuela', n: 'Escuelas', luz: 33, ups: 0, rec: 1, hvac: 0 },
     { id: 'hospital', n: 'Hospitales', luz: 22, ups: 0, rec: 1, hvac: 0 },
     { id: 'almacen', n: 'Almacenamiento', luz: 3, ups: 0, rec: 1, hvac: 0 },
@@ -80,7 +80,7 @@
       lightVA: 22, sacN: 2, sacVA: 1500, lavVA: 1500, gfciVA: 0, cocinaVA: 8000, calentVA: 6000, recDwVAm2: 0, extDwVAm2: 0, telecomVA: 0, detectVA: 0, hvacDwVAm2: 0, manejPct: 0, divFD: 1, appl53Min: 4, metodoViv: 'opcional', art15Min: 0, cuartoElecM2: 5.8, cuartoTelM2: 5, tipoProyecto: 'apartamentos', contLuz: 1.25, metodoViv: 'estandar', art15Min: 1, cuartoElecM2: 5.8, cuartoTelM2: 5, tipoProyecto: 'apartamentos', contLuz: 1.25,
       tier1: 8000, restFD: 0.4, genFD: 1, hvacFD: 1, tablaIncluyeEquipos: false, applFD: 0.75,
       hvacAggFD: 1, hvacProjFD: 1, proyServSeparado: true,
-      recVAm2: 1, svcFD: 1, fdLuz: 1, fdRec: 1, fdEq: 1, fdEsp: 1, fdHvac: 1, fdElev: 1, elevAuto: true, rec44: true, rec44Separado: false, fCoinc: 1, pf: 0.9, vUnit: 240, fases: 1, protFactor: 1.25, minBreaker: 20,
+      recVAm2: 1, svcFD: 1, fdLuz: 1, fdRec: 1, fdEq: 1, fdEsp: 1, fdHvac: 1, fdGlobal: 1, fdElev: 1, elevAuto: true, rec44: true, rec44Separado: false, fCoinc: 1, pf: 0.9, vUnit: 240, fases: 1, protFactor: 1.25, minBreaker: 20,
       aplica84: false
     },
     NEC2020: {
@@ -88,7 +88,7 @@
       lightVA: 33, sacN: 2, sacVA: 1500, lavVA: 1500, gfciVA: 0, cocinaVA: 8000, calentVA: 6000, recDwVAm2: 0, extDwVAm2: 0, telecomVA: 0, detectVA: 0, hvacDwVAm2: 0, manejPct: 0, divFD: 1, appl53Min: 4, metodoViv: 'estandar', art15Min: 1, cuartoElecM2: 5.8, cuartoTelM2: 5, tipoProyecto: 'apartamentos', contLuz: 1.25,
       tier1: 10000, restFD: 0.4, genFD: 1, hvacFD: 1, tablaIncluyeEquipos: false, applFD: 0.75,
       hvacAggFD: 1, hvacProjFD: 1, proyServSeparado: true,
-      recVAm2: 1, svcFD: 1, fdLuz: 1, fdRec: 1, fdEq: 1, fdEsp: 1, fdHvac: 1, fdElev: 1, elevAuto: true, rec44: true, rec44Separado: false, fCoinc: 1, pf: 0.9, vUnit: 240, fases: 1, protFactor: 1.25, minBreaker: 20,
+      recVAm2: 1, svcFD: 1, fdLuz: 1, fdRec: 1, fdEq: 1, fdEsp: 1, fdHvac: 1, fdGlobal: 1, fdElev: 1, elevAuto: true, rec44: true, rec44Separado: false, fCoinc: 1, pf: 0.9, vUnit: 240, fases: 1, protFactor: 1.25, minBreaker: 20,
       aplica84: false
     },
     NEC2023: {
@@ -96,7 +96,7 @@
       lightVA: 33, sacN: 2, sacVA: 1500, lavVA: 1500, gfciVA: 0, cocinaVA: 8000, calentVA: 6000, recDwVAm2: 0, extDwVAm2: 0, telecomVA: 0, detectVA: 0, hvacDwVAm2: 0, manejPct: 0, divFD: 1, appl53Min: 4, metodoViv: 'estandar', art15Min: 1, cuartoElecM2: 5.8, cuartoTelM2: 5, tipoProyecto: 'apartamentos', contLuz: 1.25,
       tier1: 10000, restFD: 0.4, genFD: 1, hvacFD: 1, tablaIncluyeEquipos: false, applFD: 0.75,
       hvacAggFD: 1, hvacProjFD: 1, proyServSeparado: true,
-      recVAm2: 1, svcFD: 1, fdLuz: 1, fdRec: 1, fdEq: 1, fdEsp: 1, fdHvac: 1, fdElev: 1, elevAuto: true, rec44: true, rec44Separado: false, fCoinc: 1, pf: 0.9, vUnit: 240, fases: 1, protFactor: 1.25, minBreaker: 20,
+      recVAm2: 1, svcFD: 1, fdLuz: 1, fdRec: 1, fdEq: 1, fdEsp: 1, fdHvac: 1, fdGlobal: 1, fdElev: 1, elevAuto: true, rec44: true, rec44Separado: false, fCoinc: 1, pf: 0.9, vUnit: 240, fases: 1, protFactor: 1.25, minBreaker: 20,
       aplica84: false
     },
     LUAH: {
@@ -104,7 +104,7 @@
       lightVA: 20, sacN: 1, sacVA: 3000, lavVA: 1500, gfciVA: 1000, cocinaVA: 0, calentVA: 0, recDwVAm2: 30, extDwVAm2: 5, telecomVA: 1500, detectVA: 1000, hvacDwVAm2: 80, manejPct: 10, divFD: 0.8, appl53Min: 4, metodoViv: 'luah', art15Min: 0, cuartoElecM2: 5.8, cuartoTelM2: 5, tipoProyecto: 'apartamentos', contLuz: 1.25,
       tier1: 10000, restFD: 0.4, genFD: 1, hvacFD: 1, tablaIncluyeEquipos: false, applFD: 0.75,
       hvacAggFD: 1, hvacProjFD: 1, proyServSeparado: true,
-      recVAm2: 1, svcFD: 1, fdLuz: 1, fdRec: 1, fdEq: 1, fdEsp: 1, fdHvac: 1, fdElev: 1, elevAuto: true, rec44: true, rec44Separado: false, fCoinc: 1, pf: 0.9, vUnit: 208, fases: 3, protFactor: 1.25, minBreaker: 20,
+      recVAm2: 1, svcFD: 1, fdLuz: 1, fdRec: 1, fdEq: 1, fdEsp: 1, fdHvac: 1, fdGlobal: 1, fdElev: 1, elevAuto: true, rec44: true, rec44Separado: false, fCoinc: 1, pf: 0.9, vUnit: 208, fases: 3, protFactor: 1.25, minBreaker: 20,
       aplica84: false
     },
     EXCEL: {
@@ -112,7 +112,7 @@
       lightVA: 33, sacN: 2, sacVA: 1500, lavVA: 1500, gfciVA: 1440, cocinaVA: 0, calentVA: 0, recDwVAm2: 0, extDwVAm2: 0, telecomVA: 0, detectVA: 0, hvacDwVAm2: 0, manejPct: 0, divFD: 1, appl53Min: 4,
       tier1: 10000, restFD: 0.4, genFD: 0.7, hvacFD: 0.7, tablaIncluyeEquipos: true, applFD: 1,
       hvacAggFD: 0.7, hvacProjFD: 0.82, proyServSeparado: false,
-      recVAm2: 1, svcFD: 0.8, fdLuz: 0.8, fdRec: 0.8, fdEq: 0.8, fdEsp: 0.8, fdHvac: 0.8, fdElev: 0.8, elevAuto: false, rec44: false, rec44Separado: false, fCoinc: 1, pf: 0.9, vUnit: 220, fases: 1, protFactor: 1.25, minBreaker: 20,
+      recVAm2: 1, svcFD: 0.8, fdLuz: 0.8, fdRec: 0.8, fdEq: 0.8, fdEsp: 0.8, fdHvac: 0.8, fdGlobal: 0.8, fdElev: 0.8, elevAuto: false, rec44: false, rec44Separado: false, fCoinc: 1, pf: 0.9, vUnit: 220, fases: 1, protFactor: 1.25, minBreaker: 20,
       aplica84: false
     }
   };
@@ -267,15 +267,18 @@
     return { vUnit, fases, area, light, recDw, ext, telecom, detect, sac, lav, gfci, coc, cocLista, cal, calExtra, esp, apar, gLC, gEq, general, genDem, cond, manejVA, hvac, hvacDem, dem0, divFD, totales, fUso, ci, dem, iInst, iDem, iProt, brk, dv, metodo, aplic53, tomas: T, secadora: D, cu: conductor(brk, P) };
   }
 
-  /** Espacio de servicios: área × % aplicado × densidades (VA/m²) + cargas fijas (VA). */
+  /** Espacio de servicios: área × % aplicado × densidades (VA/m²) + cargas fijas (VA).
+      Locales comerciales: con carga global (W/m²) esta reemplaza las cuatro densidades. 0 = usar las densidades. */
   function calcServicio(r, P) {
     const t = P.ocupaciones.find(o => o.id === r.tipo) || P.ocupaciones[0];
     const pct = dflt(r.pct, 100) / 100, area = num(r.area), ae = area * pct;
     const dLuz = dflt(r.dLuz, t.luz), dUps = dflt(r.dUps, t.ups), dRec = dflt(r.dRec, t.rec), dHvac = dflt(r.dHvac, t.hvac);
-    const luz = ae * dLuz, ups = ae * dUps, rec = ae * dRec, hvac = ae * dHvac, eq = num(r.eq), esp = num(r.esp);
-    const ci = luz + ups + rec + hvac + eq + esp;
+    const wm2 = P.tipoProyecto === 'comercial' ? num(dflt(r.wm2, t.wm2 || 0)) : 0, k = wm2 > 0 ? 0 : 1;
+    const glob = ae * wm2 / P.pf;              // W → VA
+    const luz = ae * dLuz * k, ups = ae * dUps * k, rec = ae * dRec * k, hvac = ae * dHvac * k, eq = num(r.eq), esp = num(r.esp);
+    const ci = glob + luz + ups + rec + hvac + eq + esp;
     const iInst = corriente(ci, P), iProt = iInst * P.protFactor, std = siguiente(iProt, P.breakers);
-    return { area, ae, dLuz, dUps, dRec, dHvac, luz, ups, rec, hvac, eq, esp, ci, iInst, iProt, brk: std === null ? null : Math.max(std, P.minBreaker) };
+    return { area, ae, wm2, glob, dLuz, dUps, dRec, dHvac, luz, ups, rec, hvac, eq, esp, ci, iInst, iProt, brk: std === null ? null : Math.max(std, P.minBreaker) };
   }
 
   /** Elevadores del sector: kW = HP × 0,746; factor por Tabla 620.14 según el n.º total (o el de la hoja). */
@@ -300,18 +303,19 @@
       const cdLC = ciLC * dflt(s.svFDlc, P.svcFD), cdAC = ciAC * dflt(s.svFDac, P.svcFD);
       return { area: 0, ciLC, ciAC, ci: ciLC + ciAC, cdLC, cdAC, cd: cdLC + cdAC, kwCi: (ciLC + ciAC) * P.pf, kwCd: (cdLC + cdAC) * P.pf, cats: [], elev: null };
     }
-    const T = { area: 0, luz: 0, ups: 0, rec: 0, hvac: 0, eq: 0, esp: 0 };
+    const T = { area: 0, glob: 0, luz: 0, ups: 0, rec: 0, hvac: 0, eq: 0, esp: 0 };
     (sec.servicios || []).forEach(r => {
       if (r.incl === false) return;
       const c = calcServicio(r, P);
       T.area += c.area;
-      ['luz', 'ups', 'rec', 'hvac', 'eq', 'esp'].forEach(k => { T[k] += c[k]; });
+      ['glob', 'luz', 'ups', 'rec', 'hvac', 'eq', 'esp'].forEach(k => { T[k] += c[k]; });
     });
     const fdv = k => dflt((sec.fdServ || {})[k], P[k]);
     const cats = [];
     const add = (k, n, ref, ciVA, cdVA, fd) => cats.push({ k, n, ref, ci: ciVA / 1000, cd: cdVA / 1000, fd: fd === undefined ? (ciVA ? cdVA / ciVA : 0) : fd });
     const art = P.art;
     const com = P.tipoProyecto === 'comercial', kc = com ? P.contLuz : 1;
+    if (com) add('glob', 'Carga global por densidad (W/m²)', 'criterio de proyecto', T.glob, T.glob * fdv('fdGlobal'), fdv('fdGlobal'));
     add('luz', 'Alumbrado', 'Tabla ' + art + '.12 / ' + art + '.42' + (com ? ' · carga continua' : ''), T.luz, T.luz * fdv('fdLuz') * kc, fdv('fdLuz') * kc);
     if (P.rec44 && P.rec44Separado) {
       add('ups', 'Contactos UPS', 'Tabla ' + art + '.44', T.ups, escalonada(T.ups, P.tabla44));

@@ -9,7 +9,7 @@
   /** Espacios de servicio de ejemplo: pasillos, cuarto eléctrico y cuarto mecánico (más dos locales de 300 m² en comercial). */
   function serviciosEjemplo(grupo, comercial) {
     const sv = (nombre, area, tipo) => ({ id: uid(), grupo, nombre, area, pct: 100, tipo, dLuz: null, dUps: null, dRec: null, dHvac: null, eq: 0, esp: 0, incl: true });
-    return (comercial ? [sv('Local 1', 300, 'tienda'), sv('Local 2', 300, 'tienda')] : [])
+    return (comercial ? [sv('Local 1', 300, 'rest'), sv('Local 2', 300, 'tienda')] : [])
       .concat([sv('Pasillos', 120, 'pasillos'), sv('Cuarto eléctrico', 25, 'cuarto_tec'), sv('Cuarto mecánico', 30, 'bombas')]);
   }
 
@@ -52,6 +52,10 @@
         P.ocupaciones.forEach(o => { if (old[o.id] !== undefined) o.luz = old[o.id]; });
       }
       P.ocupaciones.forEach(o => {
+        if (o.wm2 === undefined) {
+          const b = base.ocupaciones.find(x => x.id === o.id); o.wm2 = b && b.wm2 ? b.wm2 : null;
+          if (o.n === 'Tiendas / comercio') o.n = b.n;
+        }
         if (o.ash === undefined) { const b = base.ocupaciones.find(x => x.id === o.id); o.ash = b ? b.ash : null; }
       });
       const nuevaCat = { refrig: 'toma', micro: 'toma', secad: 'secadora' };
