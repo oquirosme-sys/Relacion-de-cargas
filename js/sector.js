@@ -100,7 +100,7 @@
     return h('div', { class: 'toolbar no-print' },
       h('label', { class: 'inline' }, h('span', null, 'Nivel / sector'), sel),
       h('button', { class: 'btn small', onclick: () => { const n = prompt('Nombre del nuevo nivel / sector:', 'Nivel ' + (S.sectores.length + 1)); if (n && n.trim()) { Store.nuevoSector(n.trim()); rerender(); } } }, '+ Nivel / sector'),
-      h('button', { class: 'btn small', onclick: () => { const n = prompt('Nuevo nombre:', sec.nombre); if (n && n.trim()) { sec.nombre = n.trim(); Store.save(); rerender(); } } }, 'Renombrar'),
+      h('button', { class: 'btn small', onclick: () => { const n = prompt('Nuevo nombre:', sec.nombre); if (n && n.trim()) { (sec.servicios || []).forEach(r => { if (r.grupo === sec.nombre) r.grupo = n.trim(); }); sec.nombre = n.trim(); Store.save(); rerender(); } } }, 'Renombrar'),
       h('button', { class: 'btn small danger', disabled: S.sectores.length < 2, onclick: () => {
         if (!confirm('¿Eliminar "' + sec.nombre + '" con todos sus datos?')) return;
         S.sectores = S.sectores.filter(x => x !== sec); S.activo = S.sectores[0].id; Store.save(); rerender();

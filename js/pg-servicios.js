@@ -22,9 +22,13 @@
       'Cada renglón es un espacio: área × % aplicado × densidad de carga (VA/m²) de alumbrado, contactos UPS, contactos y A/A. Elija el tipo de espacio para cargar sus densidades por defecto (editables en Parámetros NEC) o escriba un valor propio en la celda. ' +
       '“% aplicado” escala el área o la densidad del espacio (100 % = completa). Equipos y especiales se capturan en VA. Los elevadores van en su propia tabla.'));
 
-    const dl = h('datalist', { id: 'grupos' });
-    const sync = () => { dl.textContent = ''; [...new Set(sec.servicios.map(r => r.grupo).filter(Boolean))].forEach(g => dl.appendChild(h('option', { value: g }))); };
-    sync();
+    // La columna Nivel usa los mismos nombres del selector de nivel / sector.
+    const S = Store.state, nombres = S.sectores.map(s => s.nombre);
+    const destinos = S.sectores.filter(s => s === sec || s.modo !== 'resumen');
+    sec.servicios.forEach(r => { if (!r.grupo || nombres.includes(r.grupo)) r.grupo = sec.nombre; });
+    Store.save();
+    const tipoNombre = id => (P.ocupaciones.find(o => o.id === id) || {}).n || '';
+    const esAuto = t => !t || P.ocupaciones.some(o => o.n === t);
 
     const cols = [['Nivel', 'in'], ['Espacio / servicio', 'in'], ['Área [m²]', 'in'], ['% aplicado', 'in'], ['Tipo de espacio', 'in'], ...(com ? [['Carga global [W/m²]', 'in']] : []),
       ['Alumbrado [VA/m²]', 'in'], ['Contactos UPS [VA/m²]', 'in'], ['Contactos [VA/m²]', 'in'], ['HVAC [VA/m²]', 'in'], ['Equipos [VA]', 'in'], ['Especiales [VA]', 'in'], ['Incluir', 'in'],
@@ -37,11 +41,23 @@
       const out = {}, ins = {};
       const cell = k => (out[k] = h('td', { class: 'calc r' }));
       const dens = (k, label) => (ins[k] = C.numInput(r, k, { label, after: refresh }));
-      const ocSel = h('select', { 'aria-label': 'Tipo de espacio', onchange: e => { r.tipo = e.target.value; Store.save(); refresh(); } },
+      const nomIn = C.textInput(r, 'nombre', { label: 'Espacio / servicio' });
+      const nivSel = h('select', { 'aria-label': 'Nivel', onchange: e => {
+        const dest = destinos.find(s => s.nombre === e.target.value);
+        if (!dest) return;
+        r.grupo = dest.nombre;
+        if (dest !== sec) {
+          sec.servicios.splice(sec.servicios.indexOf(r), 1); dest.servicios.push(r);
+          Store.save(); render(); C.toast('Espacio movido a ' + dest.nombre);
+        } else { Store.save(); }
+      } },
+        nombres.includes(r.grupo) ? null : h('option', { value: r.grupo, selected: true }, r.grupo),
+        destinos.map(s => h('option', { value: s.nombre, selected: s.nombre === r.grupo }, s.nombre)));
+      const ocSel = h('select', { 'aria-label': 'Tipo de espacio', onchange: e => { r.tipo = e.target.value; if (esAuto(r.nombre)) { r.nombre = tipoNombre(r.tipo); nomIn.value = r.nombre; } Store.save(); refresh(); } },
         P.ocupaciones.map(o => h('option', { value: o.id, selected: o.id === r.tipo }, o.n)));
       const tr = h('tr', null,
-        h('td', { class: 'in' }, C.textInput(r, 'grupo', { list: 'grupos', label: 'Nivel', after: () => { sync(); refresh(); } })),
-        h('td', { class: 'in' }, C.textInput(r, 'nombre', { label: 'Espacio / servicio' })),
+        h('td', { class: 'in' }, nivSel),
+        h('td', { class: 'in' }, nomIn),
         h('td', { class: 'in' }, C.numInput(r, 'area', { label: 'Área', after: refresh })),
         h('td', { class: 'in' }, C.numInput(r, 'pct', { ph: '100', label: '% aplicado', after: refresh })),
         h('td', { class: 'in' }, ocSel),
@@ -62,7 +78,6 @@
 
     const box = h('div', { class: 'card' });
     function refresh() {
-      sync();
       const T = { area: 0, glob: 0, luz: 0, ups: 0, rec: 0, hvac: 0, eqesp: 0, ci: 0 };
       refs.forEach(x => {
         const c = NEC.calcServicio(x.r, P), o = x.out;
@@ -87,9 +102,8 @@
     const envol = h('div', { class: 'tablewrap big' }, tabla);
     root.appendChild(C.scrollSuperior(envol));
     root.appendChild(envol);
-    root.appendChild(dl);
     root.appendChild(h('div', { class: 'toolbar no-print' },
-      h('button', { class: 'btn primary', onclick: () => { const l = sec.servicios[sec.servicios.length - 1]; const n = Store.nuevaFilaServicio(l && l.grupo); if (l) n.tipo = l.tipo; sec.servicios.push(n); Store.save(); render(); } }, '+ Agregar espacio'),
+      h('button', { class: 'btn primary', onclick: () => { const l = sec.servicios[sec.servicios.length - 1]; const n = Store.nuevaFilaServicio(sec.nombre); if (l) n.tipo = l.tipo; n.nombre = tipoNombre(n.tipo); sec.servicios.push(n); Store.save(); render(); } }, '+ Agregar espacio'),
       h('span', { class: 'hint' }, 'Para copiar un valor hacia abajo como en Excel: arrastre el cuadrito de la esquina de la celda activa (doble clic = hasta el final) o use Ctrl+D.')));
 
     // Factores de demanda del sector
