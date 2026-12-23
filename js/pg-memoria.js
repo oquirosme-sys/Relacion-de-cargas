@@ -17,7 +17,9 @@
     const R = NEC.resumenProyecto(S.sectores, P), T = R.tot;
 
     root.appendChild(h('div', { class: 'toolbar no-print' }, h('button', { class: 'btn primary', onclick: () => window.print() }, 'Imprimir / PDF'),
-      h('button', { class: 'btn', onclick: () => C.descargar('memoria-de-calculo.dxf', aDXF(root), 'application/dxf') }, 'Exportar a CAD (DXF)')));
+      h('button', { class: 'btn', onclick: () => exportar(root, 'locales') }, 'CAD · solo locales'),
+      h('button', { class: 'btn', onclick: () => exportar(root, 'areas-comunes') }, 'CAD · solo áreas comunes'),
+      h('button', { class: 'btn', onclick: () => exportar(root) }, 'CAD · memoria completa')));
     root.appendChild(h('h2', null, 'Memoria de cálculo de cargas eléctricas'));
     root.appendChild(h('p', null, [
       ['Proyecto', S.proyecto.nombre], ['Ubicación', S.proyecto.ubicacion], ['Fecha', S.proyecto.fecha], ['Elaboró', S.proyecto.responsable],
@@ -30,20 +32,29 @@
     generador(root, S, P);
   }
 
-  /* ---------- 1. Áreas × VA/m² = carga instalada, con su protección ---------- */
+  /* ---------- 1. Áreas × VA/m² = carga instalada, con su protección: locales y áreas comunes por aparte ---------- */
   function espacios(root, S, P) {
     root.appendChild(h('h3', { class: 'sp' }, '1. Áreas y cargas por espacio'));
+    tablaEspacios(root, S, P, false);
+    tablaEspacios(root, S, P, true);
+  }
+
+  function tablaEspacios(root, S, P, comun) {
+    const grupo = comun ? 'areas-comunes' : 'locales', titulo = comun ? '1.2 Áreas comunes' : '1.1 Locales comerciales';
     const filas = [];
     let areaT = 0, ciT = 0;
     S.sectores.forEach(sec => {
       if (sec.modo === 'resumen') {
+        if (comun) return;
         const sv = NEC.resumenServicios(sec, P);
         ciT += sv.ci;
-        filas.push(fila([sec.nombre + ' (capturado como resumen)', '', ''], ['', '', fmt(sv.ci, 2), '', '', ''], 'tot'));
+        filas.push(fila([sec.nombre + ' (capturado como resumen, incluye áreas comunes)', '', ''], ['', '', fmt(sv.ci, 2), '', '', ''], 'tot'));
         return;
       }
-      const lista = (sec.servicios || []).filter(r => r.incl !== false).map(r => ({ r, c: NEC.calcServicio(r, P) })).filter(x => x.c.ci > 0);
-      if (!lista.length) return;
+      const lista = (sec.servicios || []).filter(r => r.incl !== false && NEC.AREAS_COMUNES.includes(r.tipo) === comun)
+        .map(r => ({ r, c: NEC.calcServicio(r, P) })).filter(x => x.c.ci > 0);
+      const elev = comun ? NEC.calcElevadores(sec, P).kva : 0;
+      if (!lista.length && !(elev > 0)) return;
       let area = 0, ci = 0;
       filas.push(h('tr', { class: 'grupo' }, h('td', { colspan: 9 }, sec.nombre)));
       lista.forEach(({ r, c }) => {
@@ -52,11 +63,27 @@
           [fmt(c.area, 2), c.ae ? fmt(c.ci / c.ae, 1) : '', fmt(c.ci / 1000, 2), fmt(c.iInst, 1), fmt(c.iProt, 1),
             c.brk === null ? 'excede tabla' : c.brk + ' A · ' + (c.f === 3 ? '3P' : '2P') + (c.corto ? ' (la carga pide ' + (c.brkCalc === null ? 'más' : c.brkCalc + ' A') + ')' : '')]));
       });
+      if (elev > 0) {
+        ci += elev;
+        filas.push(fila(['Elevadores', 'Elevadores', ''], ['', '', fmt(elev, 2), '', '', '']));
+      }
       areaT += area; ciT += ci;
       filas.push(fila(['Total ' + sec.nombre, '', ''], [fmt(area, 2), '', fmt(ci, 2), '', '', ''], 'tot'));
     });
-    filas.push(fila(['TOTAL DEL PROYECTO', '', ''], [fmt(areaT, 2), '', fmt(ciT, 2), '', '', ''], 'tot'));
-    root.appendChild(tabla(['Espacio', 'Tipo de espacio', 'Tensión', 'Área [m²]', 'VA/m²', 'C. instalada [kVA]', 'I inst. [A]', 'I prot. [A]', 'Interruptor'], filas));
+    if (!filas.length) return;
+    filas.push(fila([comun ? 'TOTAL ÁREAS COMUNES' : 'TOTAL LOCALES', '', ''], [fmt(areaT, 2), '', fmt(ciT, 2), '', '', ''], 'tot'));
+    const caja = tabla(['Espacio', 'Tipo de espacio', 'Tensión', 'Área [m²]', 'VA/m²', 'C. instalada [kVA]', 'I inst. [A]', 'I prot. [A]', 'Interruptor'], filas);
+    [h('h4', { class: 'sp' }, titulo), caja].forEach(el => { el.setAttribute('data-grupo', grupo); root.appendChild(el); });
+  }
+
+  /* Memoria completa, o solo el título, los datos y la tabla del grupo pedido. */
+  function exportar(root, grupo) {
+    const hijos = [...root.children];
+    const partes = grupo ? hijos.filter(el => el.tagName === 'H2' || el.querySelector('.dato') || el.getAttribute('data-grupo') === grupo) : hijos;
+    if (grupo && !partes.some(el => el.getAttribute('data-grupo'))) { C.toast('No hay espacios en esa tabla.'); return; }
+    // el resumen del generador también usa .dato: fuera de la memoria completa solo van los datos del proyecto
+    const lista = grupo ? partes.filter((el, i) => el.tagName !== 'P' || i === partes.findIndex(x => x.tagName === 'P')) : partes;
+    C.descargar((grupo || 'memoria-de-calculo') + '.dxf', aDXF(lista), 'application/dxf');
   }
 
   /* ---------- 2. Relación de cargas del proyecto ---------- */
@@ -136,7 +163,7 @@
     return Uint8Array.from(t, c => { const u = c.charCodeAt(0); return u < 256 ? u : extra[u] || 63; });
   }
 
-  function aDXF(root) {
+  function aDXF(elementos) {
     const ALTO = 2.5, FILA = 5, MARGEN = 1.5, ANCHO_LETRA = 0.9 * ALTO;
     const ent = [];
     const g = (...pares) => { for (let i = 0; i < pares.length; i += 2) ent.push(pares[i], pares[i + 1]); };
@@ -184,7 +211,7 @@
       y -= FILA;
     };
 
-    [...root.children].forEach(el => {
+    elementos.forEach(el => {
       if (el.classList.contains('toolbar')) return;
       if (el.classList.contains('tablewrap')) { tabla(el); return; }
       const titulo = /^H[1-4]$/.test(el.tagName), alto = titulo ? (el.tagName === 'H2' ? 5 : 3.5) : ALTO;
