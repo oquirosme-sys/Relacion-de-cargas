@@ -73,8 +73,8 @@
       NEC.SISTEMAS.map(x => h('option', { value: x.id, selected: !!actual && actual.id === x.id }, x.n)));
     root.appendChild(h('div', { class: 'card form' },
       h('label', null, h('span', null, 'Sistema eléctrico del proyecto'), selSis,
-        h('small', { class: 'hint' }, 'Configuración de tensión y fases del alimentador. Cada vivienda puede cambiarla en su caja.')),
-      h('label', null, h('span', null, 'Sistema activo'), h('div', { class: 'static' }, lblSis, ' · valor por defecto de las cajas de vivienda y de Servicios'))));
+        h('small', { class: 'hint' }, 'Configuración de tensión y fases del alimentador. ' + (tipoActual === 'comercial' ? 'Cada local puede cambiarla en su renglón.' : 'Cada vivienda puede cambiarla en su caja.'))),
+      h('label', null, h('span', null, 'Sistema activo'), h('div', { class: 'static' }, lblSis, tipoActual === 'comercial' ? ' · sistema principal del edificio' : ' · valor por defecto de las cajas de vivienda y de Servicios'))));
 
     const R = NEC.resumenProyecto(S.sectores, P), T = R.tot;
 
@@ -83,15 +83,16 @@
     const rows = [];
     R.rows.forEach(r => {
       const sn = R.rows.length > 1 ? r.sec.nombre + (r.sec.modo === 'resumen' ? ' (resumen)' : '') : '';
-      rows.push(h('tr', null, h('td', null, sn ? sn + ' · Viviendas' : 'Viviendas'), nums(r.dep.ciLC, r.dep.ciAC, r.dep.ci, r.dep.cdLC, r.dep.cdAC, r.dep.cd, r.depTr)));
-      rows.push(h('tr', null, h('td', null, sn ? sn + ' · Servicios' : 'Servicios'), nums(r.sv.ciLC, r.sv.ciAC, r.sv.ci, r.sv.cdLC, r.sv.cdAC, r.sv.cd, r.svTr)));
+      const com = P.tipoProyecto === 'comercial';
+      if (!com) rows.push(h('tr', null, h('td', null, sn ? sn + ' · Viviendas' : 'Viviendas'), nums(r.dep.ciLC, r.dep.ciAC, r.dep.ci, r.dep.cdLC, r.dep.cdAC, r.dep.cd, r.depTr)));
+      rows.push(h('tr', null, h('td', null, com ? sn || 'Locales' : sn ? sn + ' · Servicios' : 'Servicios'), nums(r.sv.ciLC, r.sv.ciAC, r.sv.ci, r.sv.cdLC, r.sv.cdAC, r.sv.cd, r.svTr)));
     });
     rows.push(h('tr', { class: 'tot' }, h('td', null, 'SUMA DE NIVELES / SECTORES'),
       nums(sum(R, 'ciLC'), sum(R, 'ciAC'), sum(R, 'ci'), sum(R, 'cdLC'), sum(R, 'cdAC'), sum(R, 'cd'), null)));
     root.appendChild(h('div', { class: 'tablewrap' }, h('table', { class: 'grid res' },
       h('thead', null, th(['Nivel / sector · tipo', 'C.I. alumbrado y contactos [kVA]', 'C.I. A/A [kVA]', 'C.I. total [kVA]', 'C.D. alumbrado y contactos [kVA]', 'C.D. A/A [kVA]', 'C.D. sectorial [kVA]', 'Transformador del sector'])),
       h('tbody', null, rows))));
-    root.appendChild(h('p', { class: 'hint' }, 'La “suma de niveles / sectores” aplica los factores de cada uno por separado. La demanda del proyecto completo aplica la Tabla ' + art + '.42 sobre el conjunto de las viviendas' + (P.proyServSeparado ? ' y suma los servicios propios con sus propios factores.' : ' y servicios juntos (criterio de la hoja original).')));
+    root.appendChild(h('p', { class: 'hint' }, P.tipoProyecto === 'comercial' ? 'La “suma de niveles / sectores” aplica los factores de cada uno por separado.' : 'La “suma de niveles / sectores” aplica los factores de cada uno por separado. La demanda del proyecto completo aplica la Tabla ' + art + '.42 sobre el conjunto de las viviendas' + (P.proyServSeparado ? ' y suma los servicios propios con sus propios factores.' : ' y servicios juntos (criterio de la hoja original).')));
 
     // Totales del proyecto
     const f = (n, ref, ci, ciKw, fd, cdKw, cd, b) => h('tr', { class: b ? 'tot' : null }, h('td', null, n), h('td', null, ref), h('td', { class: 'r' }, fmt(ci, 2)), h('td', { class: 'r' }, fmt(ciKw, 2)),
@@ -114,6 +115,10 @@
       factor('fUsoProy', 'Factor de uso'), factor('fCoinc', 'Factor de diversidad'),
       h('label', null, h('span', null, 'Demanda final'), h('div', { class: 'static' }, h('b', null, fmt(T.cdCoinc, 2) + ' kVA / ' + fmt(T.kwCdCoinc, 2) + ' kW')),
         h('small', { class: 'hint' }, fmt(T.cd, 2) + ' kVA × ' + fmt(T.fTotal, 2) + '. El transformador se escoge con este valor.'))));
+
+    root.appendChild(h('div', { class: 'card form' },
+      factor('fUsoSeco', 'Factor de uso · secos y sectores'), factor('fDivSeco', 'Factor de diversidad · secos y sectores'),
+      h('label', null, h('span', null, 'Se aplican a'), h('div', { class: 'static' }, 'Transformadores secos y “Transformador del sector”'))));
 
     const tr = R.trafo;
     root.appendChild(h('div', { class: 'card kpis big' },
@@ -164,13 +169,13 @@
     const fila = (n, rel, cd, tr, pri, sec) => h('tr', null, h('td', null, n), h('td', null, rel), h('td', { class: 'r' }, fmt(cd, 2)), h('td', { class: 'r' }, h('b', null, tam(tr))),
       h('td', { class: 'r' }, pri), h('td', { class: 'r' }, prot(sec)));
     root.appendChild(h('div', { class: 'tablewrap' }, h('table', { class: 'grid res' },
-      h('thead', null, h('tr', null, ['Transformador', 'Relación', 'Carga demandada [kVA]', 'Tamaño mínimo', 'Protección primaria', 'Protección secundaria'].map(x => h('th', { class: 'calc' }, x)))),
+      h('thead', null, h('tr', null, ['Transformador', 'Relación', 'Demanda con factores [kVA]', 'Tamaño mínimo', 'Protección primaria', 'Protección secundaria'].map(x => h('th', { class: 'calc' }, x)))),
       h('tbody', null,
         fila('Principal (toda la carga)', (P.kvPrim ? fmt(P.kvPrim, 1) + ' kV' : 'Media tensión') + ' – 480Y/277 V', R.tot.cdCoinc, R.trafo, 'En media tensión (distribuidora)', R.principal),
-        R.secos.map(t => fila('Seco (' + t.n + (t.n === 1 ? ' espacio)' : ' espacios)'), '480 V – ' + t.sis.n, t.cd, t.tr, prot(t.pri), t.sec))))));
+        R.secos.map(t => fila('Seco · ' + t.sec + ' (' + t.n + (t.n === 1 ? ' espacio)' : ' espacios)'), '480 V – ' + t.sis.n, t.cdF, t.tr, prot(t.pri), t.sec2))))));
     root.appendChild(h('p', { class: 'hint' }, 'Protecciones: corriente nominal del transformador × ' + P.protFactor + ' al tamaño normalizado superior (' + P.art.replace('220', '450') + '.3(B)). El principal usa el secundario 480Y/277 V trifásico.'));
     root.appendChild(h('p', { class: 'hint' }, R.secos.length
-      ? 'La carga de los transformadores secos ya está incluida en la del principal. Los factores de uso y diversidad del total se aplican solo al principal.'
+      ? 'La carga de los transformadores secos ya está incluida en la del principal. Sale un seco por nivel y sistema. El principal usa los factores del total y los secos los suyos.'
       : 'Ningún espacio va en 208/240 V.'));
   }
 
@@ -201,7 +206,7 @@
       h('td', { class: 'in' }, C.numInput(e, 'pct', { label: '% de uso', ph: '100', step: '5', after: calcular })),
       h('td', null, h('button', { class: 'btn small danger', title: 'Quitar', onclick: () => { cfg.extra.splice(i, 1); Store.save(); card.replaceWith(bloqueGenerador(S, P, art)); } }, '✕'))));
     card.appendChild(h('h3', null, 'Generador · carga de respaldo'));
-    card.appendChild(h('p', { class: 'hint' }, 'Elija qué cargas respalda el generador y qué porcentaje de su demanda (% de uso). Por defecto: servicios sin A/A al 100 %. La demanda es la de cada nivel / sector, la misma de las tablas anteriores.'));
+    card.appendChild(h('p', { class: 'hint' }, 'Elija qué cargas respalda el generador y qué porcentaje de su demanda (% de uso). ' + (P.tipoProyecto === 'comercial' ? 'Por defecto: áreas comunes y elevadores sin A/A al 100 %; el generador no lleva la carga de los locales (márquelos si alguno lo requiere).' : 'Por defecto: servicios sin A/A al 100 %. La demanda es la de cada nivel / sector, la misma de las tablas anteriores.')));
     card.appendChild(h('div', { class: 'tablewrap' }, h('table', { class: 'grid' },
       h('thead', null, h('tr', null, ['Incluir', 'Nivel / sector', 'Carga', 'Referencia', 'C.I. [kVA]', 'C.D. [kVA]', '% de uso'].map((t, i) => h('th', { class: i === 0 || i === 6 ? 'in' : 'calc' }, t)))), tb)));
     card.appendChild(h('h4', { class: 'sp' }, 'Cargas adicionales (manual)'));
@@ -248,11 +253,11 @@
     const T = R.tot, f = x => Math.round(x * 1000) / 1000;
     const filas = [['Nivel / sector', 'Tipo', 'C.I. alumbrado y contactos kVA', 'C.I. A/A kVA', 'C.I. total kVA', 'C.D. alumbrado y contactos kVA', 'C.D. A/A kVA', 'C.D. kVA']];
     R.rows.forEach(r => {
-      filas.push([r.sec.nombre, 'Viviendas', f(r.dep.ciLC), f(r.dep.ciAC), f(r.dep.ci), f(r.dep.cdLC), f(r.dep.cdAC), f(r.dep.cd)]);
+      if (P.tipoProyecto !== 'comercial') filas.push([r.sec.nombre, 'Viviendas', f(r.dep.ciLC), f(r.dep.ciAC), f(r.dep.ci), f(r.dep.cdLC), f(r.dep.cdAC), f(r.dep.cd)]);
       filas.push([r.sec.nombre, 'Servicios', f(r.sv.ciLC), f(r.sv.ciAC), f(r.sv.ci), f(r.sv.cdLC), f(r.sv.cdAC), f(r.sv.cd)]);
     });
     filas.push(['PROYECTO', 'Total', f(T.ciLC), f(T.ciAC), f(T.ci), f(T.cdLC), f(T.cdAC), f(T.cd)]);
-    R.secos.forEach(t => filas.push(['PROYECTO', 'Transformador seco 480 V - ' + t.sis.n + ' (' + (t.tr.n > 1 ? t.tr.n + ' x ' : '') + f(t.tr.size) + ' kVA)', '', '', f(t.ci), '', '', f(t.cd)]));
+    R.secos.forEach(t => filas.push([t.sec, 'Transformador seco 480 V - ' + t.sis.n + ' (' + (t.tr.n > 1 ? t.tr.n + ' x ' : '') + f(t.tr.size) + ' kVA)', '', '', f(t.ci), '', '', f(t.cd)]));
     filas.push(['PROYECTO', 'Demanda final (uso ' + f(P.fUsoProy) + ' × diversidad ' + f(P.fCoinc) + ')', '', '', '', '', '', f(T.cdCoinc)]);
     C.descargar('relacion-de-cargas.csv', C.csv(filas), 'text/csv;charset=utf-8');
   }

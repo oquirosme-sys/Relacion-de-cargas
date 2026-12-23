@@ -57,6 +57,8 @@
         ['svcFD', 'Factor de demanda de servicios en modo resumen', '', 'solo niveles / sectores capturados como totales'],
         ['fUsoProy', 'Factor de uso de las cargas totales', '', 'criterio de proyecto (1 = sin reducción)'],
         ['fCoinc', 'Factor de diversidad de las cargas totales', '', 'criterio de proyecto (1 = sin reducción)'],
+        ['fUsoSeco', 'Factor de uso de transformadores secos y de sector', '', 'criterio de proyecto (1 = sin reducción)'],
+        ['fDivSeco', 'Factor de diversidad de transformadores secos y de sector', '', 'criterio de proyecto (1 = sin reducción)'],
         ['pf', 'Factor de potencia', '', 'kW = kVA × FP']]],
       ['Servicios: factores de demanda por tipo de carga (valor por defecto)', [
         ['fdLuz', 'Alumbrado', '', 'Tabla ' + art + '.42 (otros = 100 %)'],

@@ -12,13 +12,13 @@
     const P = Store.state.params, sec = Store.sector(), art = P.art;
     root.appendChild(C.barraSector(render));
     root.appendChild(h('h2', null, 'Cargas preliminares de baja tensión · ' + C.tipoDe(P).sv.toLowerCase()));
-    root.appendChild(h('p', { class: 'hint' }, 'Sistema del proyecto: ' + NEC.nombreSistema(P.vUnit, P.fases) + ' (se cambia en la página Proyecto; cada vivienda puede cambiarlo en su caja).'));
+    root.appendChild(h('p', { class: 'hint' }, 'Sistema del proyecto: ' + NEC.nombreSistema(P.vUnit, P.fases) + ' (se cambia en la página Proyecto; ' + (P.tipoProyecto === 'comercial' ? 'cada local puede cambiarlo en su renglón' : 'cada vivienda puede cambiarlo en su caja') + ').'));
 
     if (sec.modo === 'resumen') return resumen(root, sec, P);
 
     const com = P.tipoProyecto === 'comercial';
     if (com) root.appendChild(h('p', { class: 'hint' }, 'Carga global [W/m²]: densidad total del local (p. ej. 300 en restaurantes, 150 en locales sencillos). Reemplaza las densidades de alumbrado, contactos y A/A; escriba 0 para calcular por densidades. Se convierte a kVA con el factor de potencia del proyecto.'));
-    if (com) root.appendChild(h('p', { class: 'hint' }, 'Tensión automática de los locales: restaurantes y locales de más de 300 m² a 277/480 V trifásico; de 300 m² o menos a 120/240 V monofásico. Las áreas comunes usan el sistema del proyecto. Se puede cambiar en cada renglón.'));
+    if (com) root.appendChild(h('p', { class: 'hint' }, 'Tensión automática de los locales: restaurantes y locales de más de 300 m² a 277/480 V trifásico; de 300 m² o menos a 120/240 V monofásico. En áreas comunes, estacionamientos y bombas van a 277/480 V (igual que los elevadores) y el resto a 120/240 V. Se puede cambiar en cada renglón.'));
     root.appendChild(h('p', { class: 'hint' },
       'Cada renglón es un espacio: área × % aplicado × densidad de carga (VA/m²) de alumbrado, contactos UPS, contactos y A/A. Elija el tipo de espacio para cargar sus densidades por defecto (editables en Parámetros NEC) o escriba un valor propio en la celda. ' +
       '“% aplicado” escala el área o la densidad del espacio (100 % = completa). Equipos y especiales se capturan en VA. Los elevadores van en su propia tabla.'));

@@ -108,7 +108,7 @@
       h('span', { class: 'grow' }),
       h('label', { class: 'inline' }, h('span', null, 'Captura'),
         h('select', { 'aria-label': 'Modo de captura', onchange: e => { sec.modo = e.target.value; Store.save(); rerender(); } },
-          h('option', { value: 'detalle', selected: sec.modo !== 'resumen' }, 'Detalle por vivienda / área'),
+          h('option', { value: 'detalle', selected: sec.modo !== 'resumen' }, Store.state.params.tipoProyecto === 'comercial' ? 'Detalle por local / área' : 'Detalle por vivienda / área'),
           h('option', { value: 'resumen', selected: sec.modo === 'resumen' }, 'Solo totales (resumen)'))));
   };
 })(window);
