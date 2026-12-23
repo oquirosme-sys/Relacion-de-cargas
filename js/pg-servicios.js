@@ -18,6 +18,7 @@
 
     const com = P.tipoProyecto === 'comercial';
     if (com) root.appendChild(h('p', { class: 'hint' }, 'Carga global [W/m²]: densidad total del local (p. ej. 300 en restaurantes, 150 en locales sencillos). Reemplaza las densidades de alumbrado, contactos y A/A; escriba 0 para calcular por densidades. Se convierte a kVA con el factor de potencia del proyecto.'));
+    if (com) root.appendChild(h('p', { class: 'hint' }, 'Tensión automática de los locales: restaurantes y locales de más de 300 m² a 277/480 V trifásico; de 300 m² o menos a 120/240 V monofásico. Las áreas comunes usan el sistema del proyecto. Se puede cambiar en cada renglón.'));
     root.appendChild(h('p', { class: 'hint' },
       'Cada renglón es un espacio: área × % aplicado × densidad de carga (VA/m²) de alumbrado, contactos UPS, contactos y A/A. Elija el tipo de espacio para cargar sus densidades por defecto (editables en Parámetros NEC) o escriba un valor propio en la celda. ' +
       '“% aplicado” escala el área o la densidad del espacio (100 % = completa). Equipos y especiales se capturan en VA. Los elevadores van en su propia tabla.'));
@@ -30,10 +31,10 @@
     const tipoNombre = id => (P.ocupaciones.find(o => o.id === id) || {}).n || '';
     const esAuto = t => !t || P.ocupaciones.some(o => o.n === t);
 
-    const cols = [['Nivel', 'in'], ['Espacio / servicio', 'in'], ['Área [m²]', 'in'], ['% aplicado', 'in'], ['Tipo de espacio', 'in'], ...(com ? [['Carga global [W/m²]', 'in']] : []),
+    const cols = [['Nivel', 'in'], ['Espacio / servicio', 'in'], ['Área [m²]', 'in'], ['% aplicado', 'in'], ['Tipo de espacio', 'in'], ...(com ? [['Tensión', 'in'], ['Carga global [W/m²]', 'in']] : []),
       ['Alumbrado [VA/m²]', 'in'], ['Contactos UPS [VA/m²]', 'in'], ['Contactos [VA/m²]', 'in'], ['HVAC [VA/m²]', 'in'], ['Equipos [VA]', 'in'], ['Especiales [VA]', 'in'], ['Incluir', 'in'],
       ...(com ? [['Carga global [kVA]', 'calc']] : []), ['Alumbrado [kVA]', 'calc'], ['Contactos UPS [kVA]', 'calc'], ['Contactos [kVA]', 'calc'], ['HVAC [kVA]', 'calc'], ['Equipos y esp. [kVA]', 'calc'], ['C. instalada [kVA]', 'calc'],
-      ['I inst. [A]', 'calc'], ['I prot. ×' + P.protFactor + ' [A]', 'calc'], ['Interruptor ' + (Number(P.fases) === 3 ? '3P' : '2P') + ' [A]', 'calc'], ['', 'no-print']];
+      ['I inst. [A]', 'calc'], ['I prot. ×' + P.protFactor + ' [A]', 'calc'], ['Interruptor [A] · polos', 'calc'], ['', 'no-print']];
     const thead = h('thead', null, h('tr', null, cols.map(c => h('th', { class: c[1] }, c[0]))));
     const tbody = h('tbody'), tfoot = h('tfoot'), refs = [];
 
@@ -55,12 +56,17 @@
         destinos.map(s => h('option', { value: s.nombre, selected: s.nombre === r.grupo }, s.nombre)));
       const ocSel = h('select', { 'aria-label': 'Tipo de espacio', onchange: e => { r.tipo = e.target.value; if (esAuto(r.nombre)) { r.nombre = tipoNombre(r.tipo); nomIn.value = r.nombre; } Store.save(); refresh(); } },
         P.ocupaciones.map(o => h('option', { value: o.id, selected: o.id === r.tipo }, o.n)));
+      const sisSel = h('select', { 'aria-label': 'Tensión', onchange: e => { r.sis = e.target.value; Store.save(); refresh(); } },
+        h('option', { value: '', selected: !r.sis }, 'Automática'),
+        NEC.SISTEMAS.map(x => h('option', { value: x.id, selected: x.id === r.sis }, x.n)));
+      ins.sis = sisSel;
       const tr = h('tr', null,
         h('td', { class: 'in' }, nivSel),
         h('td', { class: 'in' }, nomIn),
         h('td', { class: 'in' }, C.numInput(r, 'area', { label: 'Área', after: refresh })),
         h('td', { class: 'in' }, C.numInput(r, 'pct', { ph: '100', label: '% aplicado', after: refresh })),
         h('td', { class: 'in' }, ocSel),
+        com ? h('td', { class: 'in' }, sisSel) : null,
         com ? h('td', { class: 'in' }, dens('wm2', 'Carga global')) : null,
         h('td', { class: 'in' }, dens('dLuz', 'Alumbrado')), h('td', { class: 'in' }, dens('dUps', 'Contactos UPS')),
         h('td', { class: 'in' }, dens('dRec', 'Contactos')), h('td', { class: 'in' }, dens('dHvac', 'HVAC')),
@@ -84,13 +90,15 @@
         if (com) { o.glob.textContent = fmt(c.glob / 1000, 3); x.ins.wm2.placeholder = fmt(c.wm2, 0); }
         o.luz.textContent = fmt(c.luz / 1000, 3); o.ups.textContent = fmt(c.ups / 1000, 3); o.rec.textContent = fmt(c.rec / 1000, 3);
         o.hvac.textContent = fmt(c.hvac / 1000, 3); o.eqesp.textContent = fmt((c.eq + c.esp) / 1000, 3); o.ci.textContent = fmt(c.ci / 1000, 3);
-        o.iInst.textContent = fmt(c.iInst, 1); o.iProt.textContent = fmt(c.iProt, 1); o.brk.textContent = c.brk === null ? 'excede tabla' : c.brk;
+        o.iInst.textContent = fmt(c.iInst, 1); o.iProt.textContent = fmt(c.iProt, 1); o.brk.textContent = c.brk === null ? 'excede tabla' : c.brk + ' A · ' + (Number(c.f) === 3 ? '3P' : '2P');
+        o.brk.title = NEC.nombreSistema(c.v, c.f);
+        if (com) { const a = NEC.sistemaDe(Object.assign({}, x.r, { sis: '' }), P); x.ins.sis.options[0].textContent = 'Automática: ' + NEC.nombreSistema(a.v, a.f); }
         x.ins.dLuz.placeholder = fmt(c.dLuz, 1); x.ins.dUps.placeholder = fmt(c.dUps, 1); x.ins.dRec.placeholder = fmt(c.dRec, 1); x.ins.dHvac.placeholder = fmt(c.dHvac, 1);
         x.tr.classList.toggle('off', x.r.incl === false);
         if (x.r.incl !== false) { T.area += c.area; T.glob += c.glob; T.luz += c.luz; T.ups += c.ups; T.rec += c.rec; T.hvac += c.hvac; T.eqesp += c.eq + c.esp; T.ci += c.ci; }
       });
       tfoot.textContent = '';
-      tfoot.appendChild(h('tr', { class: 'tot' }, h('td', { colspan: 2 }, 'TOTAL'), h('td', { class: 'r' }, fmt(T.area, 2)), h('td', { colspan: com ? 10 : 9 }),
+      tfoot.appendChild(h('tr', { class: 'tot' }, h('td', { colspan: 2 }, 'TOTAL'), h('td', { class: 'r' }, fmt(T.area, 2)), h('td', { colspan: com ? 11 : 9 }),
         [...(com ? ['glob'] : []), 'luz', 'ups', 'rec', 'hvac', 'eqesp', 'ci'].map(k => h('td', { class: 'r' }, fmt(T[k] / 1000, 3))), h('td', { colspan: 4 })));
       refElev();
       box.textContent = '';

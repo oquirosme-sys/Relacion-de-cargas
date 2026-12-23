@@ -80,7 +80,7 @@
       lightVA: 22, sacN: 2, sacVA: 1500, lavVA: 1500, gfciVA: 0, cocinaVA: 8000, calentVA: 6000, recDwVAm2: 0, extDwVAm2: 0, telecomVA: 0, detectVA: 0, hvacDwVAm2: 0, manejPct: 0, divFD: 1, appl53Min: 4, metodoViv: 'opcional', art15Min: 0, cuartoElecM2: 5.8, cuartoTelM2: 5, tipoProyecto: 'apartamentos', contLuz: 1.25, metodoViv: 'estandar', art15Min: 1, cuartoElecM2: 5.8, cuartoTelM2: 5, tipoProyecto: 'apartamentos', contLuz: 1.25,
       tier1: 8000, restFD: 0.4, genFD: 1, hvacFD: 1, tablaIncluyeEquipos: false, applFD: 0.75,
       hvacAggFD: 1, hvacProjFD: 1, proyServSeparado: true,
-      recVAm2: 1, svcFD: 1, fdLuz: 1, fdRec: 1, fdEq: 1, fdEsp: 1, fdHvac: 1, fdGlobal: 1, fdElev: 1, elevAuto: true, rec44: true, rec44Separado: false, fUsoProy: 1, fCoinc: 1, pf: 0.9, vUnit: 240, fases: 1, protFactor: 1.25, minBreaker: 20,
+      recVAm2: 1, svcFD: 1, fdLuz: 1, fdRec: 1, fdEq: 1, fdEsp: 1, fdHvac: 1, fdGlobal: 1, fdElev: 1, elevAuto: true, rec44: true, rec44Separado: false, kvPrim: 22, fUsoProy: 1, fCoinc: 1, pf: 0.9, vUnit: 240, fases: 1, protFactor: 1.25, minBreaker: 20,
       aplica84: false
     },
     NEC2020: {
@@ -88,7 +88,7 @@
       lightVA: 33, sacN: 2, sacVA: 1500, lavVA: 1500, gfciVA: 0, cocinaVA: 8000, calentVA: 6000, recDwVAm2: 0, extDwVAm2: 0, telecomVA: 0, detectVA: 0, hvacDwVAm2: 0, manejPct: 0, divFD: 1, appl53Min: 4, metodoViv: 'estandar', art15Min: 1, cuartoElecM2: 5.8, cuartoTelM2: 5, tipoProyecto: 'apartamentos', contLuz: 1.25,
       tier1: 10000, restFD: 0.4, genFD: 1, hvacFD: 1, tablaIncluyeEquipos: false, applFD: 0.75,
       hvacAggFD: 1, hvacProjFD: 1, proyServSeparado: true,
-      recVAm2: 1, svcFD: 1, fdLuz: 1, fdRec: 1, fdEq: 1, fdEsp: 1, fdHvac: 1, fdGlobal: 1, fdElev: 1, elevAuto: true, rec44: true, rec44Separado: false, fUsoProy: 1, fCoinc: 1, pf: 0.9, vUnit: 240, fases: 1, protFactor: 1.25, minBreaker: 20,
+      recVAm2: 1, svcFD: 1, fdLuz: 1, fdRec: 1, fdEq: 1, fdEsp: 1, fdHvac: 1, fdGlobal: 1, fdElev: 1, elevAuto: true, rec44: true, rec44Separado: false, kvPrim: 22, fUsoProy: 1, fCoinc: 1, pf: 0.9, vUnit: 240, fases: 1, protFactor: 1.25, minBreaker: 20,
       aplica84: false
     },
     NEC2023: {
@@ -96,7 +96,7 @@
       lightVA: 33, sacN: 2, sacVA: 1500, lavVA: 1500, gfciVA: 0, cocinaVA: 8000, calentVA: 6000, recDwVAm2: 0, extDwVAm2: 0, telecomVA: 0, detectVA: 0, hvacDwVAm2: 0, manejPct: 0, divFD: 1, appl53Min: 4, metodoViv: 'estandar', art15Min: 1, cuartoElecM2: 5.8, cuartoTelM2: 5, tipoProyecto: 'apartamentos', contLuz: 1.25,
       tier1: 10000, restFD: 0.4, genFD: 1, hvacFD: 1, tablaIncluyeEquipos: false, applFD: 0.75,
       hvacAggFD: 1, hvacProjFD: 1, proyServSeparado: true,
-      recVAm2: 1, svcFD: 1, fdLuz: 1, fdRec: 1, fdEq: 1, fdEsp: 1, fdHvac: 1, fdGlobal: 1, fdElev: 1, elevAuto: true, rec44: true, rec44Separado: false, fUsoProy: 1, fCoinc: 1, pf: 0.9, vUnit: 240, fases: 1, protFactor: 1.25, minBreaker: 20,
+      recVAm2: 1, svcFD: 1, fdLuz: 1, fdRec: 1, fdEq: 1, fdEsp: 1, fdHvac: 1, fdGlobal: 1, fdElev: 1, elevAuto: true, rec44: true, rec44Separado: false, kvPrim: 22, fUsoProy: 1, fCoinc: 1, pf: 0.9, vUnit: 240, fases: 1, protFactor: 1.25, minBreaker: 20,
       aplica84: false
     },
     LUAH: {
@@ -104,7 +104,7 @@
       lightVA: 20, sacN: 1, sacVA: 3000, lavVA: 1500, gfciVA: 1000, cocinaVA: 0, calentVA: 0, recDwVAm2: 30, extDwVAm2: 5, telecomVA: 1500, detectVA: 1000, hvacDwVAm2: 80, manejPct: 10, divFD: 0.8, appl53Min: 4, metodoViv: 'luah', art15Min: 0, cuartoElecM2: 5.8, cuartoTelM2: 5, tipoProyecto: 'apartamentos', contLuz: 1.25,
       tier1: 10000, restFD: 0.4, genFD: 1, hvacFD: 1, tablaIncluyeEquipos: false, applFD: 0.75,
       hvacAggFD: 1, hvacProjFD: 1, proyServSeparado: true,
-      recVAm2: 1, svcFD: 1, fdLuz: 1, fdRec: 1, fdEq: 1, fdEsp: 1, fdHvac: 1, fdGlobal: 1, fdElev: 1, elevAuto: true, rec44: true, rec44Separado: false, fUsoProy: 1, fCoinc: 1, pf: 0.9, vUnit: 208, fases: 3, protFactor: 1.25, minBreaker: 20,
+      recVAm2: 1, svcFD: 1, fdLuz: 1, fdRec: 1, fdEq: 1, fdEsp: 1, fdHvac: 1, fdGlobal: 1, fdElev: 1, elevAuto: true, rec44: true, rec44Separado: false, kvPrim: 22, fUsoProy: 1, fCoinc: 1, pf: 0.9, vUnit: 208, fases: 3, protFactor: 1.25, minBreaker: 20,
       aplica84: false
     },
     EXCEL: {
@@ -112,7 +112,7 @@
       lightVA: 33, sacN: 2, sacVA: 1500, lavVA: 1500, gfciVA: 1440, cocinaVA: 0, calentVA: 0, recDwVAm2: 0, extDwVAm2: 0, telecomVA: 0, detectVA: 0, hvacDwVAm2: 0, manejPct: 0, divFD: 1, appl53Min: 4,
       tier1: 10000, restFD: 0.4, genFD: 0.7, hvacFD: 0.7, tablaIncluyeEquipos: true, applFD: 1,
       hvacAggFD: 0.7, hvacProjFD: 0.82, proyServSeparado: false,
-      recVAm2: 1, svcFD: 0.8, fdLuz: 0.8, fdRec: 0.8, fdEq: 0.8, fdEsp: 0.8, fdHvac: 0.8, fdGlobal: 0.8, fdElev: 0.8, elevAuto: false, rec44: false, rec44Separado: false, fUsoProy: 1, fCoinc: 1, pf: 0.9, vUnit: 220, fases: 1, protFactor: 1.25, minBreaker: 20,
+      recVAm2: 1, svcFD: 0.8, fdLuz: 0.8, fdRec: 0.8, fdEq: 0.8, fdEsp: 0.8, fdHvac: 0.8, fdGlobal: 0.8, fdElev: 0.8, elevAuto: false, rec44: false, rec44Separado: false, kvPrim: 22, fUsoProy: 1, fCoinc: 1, pf: 0.9, vUnit: 220, fases: 1, protFactor: 1.25, minBreaker: 20,
       aplica84: false
     }
   };
@@ -277,8 +277,54 @@
     const glob = ae * wm2 / P.pf;              // W → VA
     const luz = ae * dLuz * k, ups = ae * dUps * k, rec = ae * dRec * k, hvac = ae * dHvac * k, eq = num(r.eq), esp = num(r.esp);
     const ci = glob + luz + ups + rec + hvac + eq + esp;
-    const iInst = corriente(ci, P), iProt = iInst * P.protFactor, std = siguiente(iProt, P.breakers);
-    return { area, ae, wm2, glob, dLuz, dUps, dRec, dHvac, luz, ups, rec, hvac, eq, esp, ci, iInst, iProt, brk: std === null ? null : Math.max(std, P.minBreaker) };
+    const s = sistemaDe(r, P);
+    const iInst = corriente(ci, P, s.v, s.f), iProt = iInst * P.protFactor, std = siguiente(iProt, P.breakers);
+    return { v: s.v, f: s.f, area, ae, wm2, glob, dLuz, dUps, dRec, dHvac, luz, ups, rec, hvac, eq, esp, ci, iInst, iProt, brk: std === null ? null : Math.max(std, P.minBreaker) };
+  }
+
+  /* Áreas comunes: no son locales, siguen el sistema del proyecto. */
+  const AREAS_COMUNES = ['pasillos', 'escaleras', 'cuarto_tec', 'bombas', 'serv_nivel', 'estac'];
+
+  /** Tensión de un espacio: la escogida a mano o la automática. En locales comerciales:
+      restaurante o más de 300 m² = 277/480 V trifásico; 300 m² o menos = 120/240 V monofásico. */
+  function sistemaDe(r, P) {
+    let x = SISTEMAS.find(y => y.id === r.sis);
+    if (!x && P.tipoProyecto === 'comercial' && !AREAS_COMUNES.includes(r.tipo)) {
+      x = SISTEMAS.find(y => y.id === (r.tipo === 'rest' || num(r.area) > 300 ? '480-3' : '240-1'));
+    }
+    return x ? { id: x.id, v: x.v, f: x.f } : { id: (sistemaPorVF(P.vUnit, P.fases) || {}).id, v: Number(P.vUnit), f: Number(P.fases) };
+  }
+
+  /** El proyecto lleva 480 V si así es su sistema o el de algún espacio. */
+  function hay480(sectores, P) {
+    return Number(P.vUnit) === 480 || sectores.some(s => s.modo !== 'resumen' && (s.servicios || []).some(r => r.incl !== false && sistemaDe(r, P).v === 480));
+  }
+
+  /* Tamaños normalizados de transformadores monofásicos (kVA). */
+  const TRAFOS_1F = [5, 7.5, 10, 15, 25, 37.5, 50, 75, 100, 167, 250, 333, 500];
+
+  /** Con el proyecto a 480 V: un transformador seco por cada sistema de baja (208/240 V) usado en los espacios. */
+  function transformadoresSecos(sectores, P) {
+    if (!hay480(sectores, P)) return [];
+    return SISTEMAS.filter(x => x.v < 480).map(x => {
+      let ci = 0, cd = 0, n = 0;
+      sectores.forEach(sec => {
+        if (sec.modo === 'resumen') return;
+        const filas = (sec.servicios || []).filter(r => r.incl !== false && sistemaDe(r, P).id === x.id);
+        if (!filas.length) return;
+        const s = resumenServicios(Object.assign({}, sec, { servicios: filas, elevadores: [] }), P);
+        ci += s.ci; cd += s.cd; n += filas.length;
+      });
+      const tr = transformador(cd, x.f === 3 ? P : { trafos: TRAFOS_1F });
+      return { sis: x, n, ci, cd, tr, pri: proteccion(tr.size, 480, x.f, P), sec: proteccion(tr.size, x.v, x.f, P) };
+    }).filter(t => t.n);
+  }
+
+  /** Protección de un lado de transformador: corriente nominal × protFactor (125 %) al tamaño normalizado (450.3(B)). */
+  function proteccion(kva, v, f, P) {
+    if (!(kva > 0)) return null;
+    const i = corriente(kva * 1000, P, v, f), brk = siguiente(i * P.protFactor, P.breakers);
+    return { i, brk: brk === null ? null : Math.max(brk, P.minBreaker), polos: Number(f) === 3 ? 3 : 2 };
   }
 
   /** Elevadores del sector: kW = HP × 0,746; factor por Tabla 620.14 según el n.º total (o el de la hoja). */
@@ -427,7 +473,8 @@
     };
     tot.fTotal = dflt(P.fUsoProy, 1) * dflt(P.fCoinc, 1);
     tot.cdCoinc = cd * tot.fTotal; tot.kwCdCoinc = tot.cdCoinc * P.pf;
-    return { rows, tot, trafo: transformador(tot.cdCoinc, P) };
+    return { rows, tot, trafo: transformador(tot.cdCoinc, P), secos: transformadoresSecos(sectores, P), hay480: hay480(sectores, P),
+      principal: proteccion(transformador(tot.cdCoinc, P).size, 480, 3, P) };
   }
 
   /** Cargas que se pueden meter al generador: por nivel / sector y tipo de carga (demanda de cada nivel / sector). */
@@ -492,5 +539,5 @@
   }
 
   g.NEC = { PERFILES, nuevosParams, escalonada, siguiente, calcDepto, calcServicio, dispositivos, lineas, conductor, SISTEMAS, sistemaPorVF, nombreSistema, calcElevadores, resumenDeptos, resumenServicios,
-    resumenProyecto, transformador, multifamiliar, coincidencia, cargasGenerador, generador, selDefecto, GENERADORES, TABLA_42, TABLA_84, TABLA_44, TABLA_620, OCUP_NEC, BRK_NEC, BRK_EXCEL, TRAFOS_3F };
+    resumenProyecto, sistemaDe, transformador, multifamiliar, coincidencia, cargasGenerador, generador, selDefecto, GENERADORES, TABLA_42, TABLA_84, TABLA_44, TABLA_620, OCUP_NEC, BRK_NEC, BRK_EXCEL, TRAFOS_3F };
 })(typeof window !== 'undefined' ? window : globalThis);

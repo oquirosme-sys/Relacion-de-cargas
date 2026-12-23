@@ -123,6 +123,8 @@
       h('span', null, 'Demanda final (× uso × diversidad)', h('b', null, fmt(T.cdCoinc, 1) + ' kVA')),
       h('span', null, 'Transformación mínima (' + (Number(P.fases) === 3 ? 'trifásica' : 'equivalente') + ')', h('b', null, tr.n ? (tr.n > 1 ? tr.n + ' × ' : '') + fmt(tr.size, 1) + ' kVA' + (tr.n > 1 ? ' = ' + fmt(tr.total, 0) + ' kVA' : '') : '—'))));
 
+    if (tipoActual === 'comercial') transformadores(root, R, P);
+
     root.appendChild(h('p', { class: 'hint' }, 'Referencia de diseño · espacio mínimo de cuartos principales: cuarto eléctrico ' + fmt(P.cuartoElecM2, 1) + ' m² · cuarto de telecomunicaciones ' + fmt(P.cuartoTelM2, 1) + ' m² (no entra en los cálculos).'));
 
     root.appendChild(bloqueGenerador(S, P, art));
@@ -145,6 +147,31 @@
     root.appendChild(h('div', { class: 'toolbar no-print' },
       h('button', { class: 'btn primary', onclick: () => window.print() }, 'Imprimir / PDF'),
       h('button', { class: 'btn', onclick: () => exportarCSV(R) }, 'Exportar CSV')));
+  }
+
+  /* ---------- Transformadores: principal de media tensión y secos para 208/240 V ---------- */
+  function transformadores(root, R, P) {
+    root.appendChild(h('h3', { class: 'sp' }, 'Transformadores'));
+    if (!R.hay480) {
+      root.appendChild(h('p', { class: 'hint' }, 'Ningún espacio va a 277/480 V: basta un solo transformador, el indicado arriba.'));
+      return;
+    }
+    const tam = tr => tr.n ? (tr.n > 1 ? tr.n + ' × ' : '') + fmt(tr.size, 1) + ' kVA' : '—';
+    const kv = h('input', { type: 'number', class: 'num', min: 0, step: 'any', value: P.kvPrim || '', 'aria-label': 'Media tensión [kV]',
+      onchange: () => { P.kvPrim = kv.value === '' ? null : Number(kv.value); Store.save(); render(); } });
+    root.appendChild(h('div', { class: 'card form' }, h('label', null, h('span', null, 'Media tensión [kV]'), kv)));
+    const prot = x => !x ? '—' : (x.brk === null ? 'excede tabla' : x.brk + ' A · ' + x.polos + 'P') + ' (' + fmt(x.i, 1) + ' A)';
+    const fila = (n, rel, cd, tr, pri, sec) => h('tr', null, h('td', null, n), h('td', null, rel), h('td', { class: 'r' }, fmt(cd, 2)), h('td', { class: 'r' }, h('b', null, tam(tr))),
+      h('td', { class: 'r' }, pri), h('td', { class: 'r' }, prot(sec)));
+    root.appendChild(h('div', { class: 'tablewrap' }, h('table', { class: 'grid res' },
+      h('thead', null, h('tr', null, ['Transformador', 'Relación', 'Carga demandada [kVA]', 'Tamaño mínimo', 'Protección primaria', 'Protección secundaria'].map(x => h('th', { class: 'calc' }, x)))),
+      h('tbody', null,
+        fila('Principal (toda la carga)', (P.kvPrim ? fmt(P.kvPrim, 1) + ' kV' : 'Media tensión') + ' – 480Y/277 V', R.tot.cdCoinc, R.trafo, 'En media tensión (distribuidora)', R.principal),
+        R.secos.map(t => fila('Seco (' + t.n + (t.n === 1 ? ' espacio)' : ' espacios)'), '480 V – ' + t.sis.n, t.cd, t.tr, prot(t.pri), t.sec))))));
+    root.appendChild(h('p', { class: 'hint' }, 'Protecciones: corriente nominal del transformador × ' + P.protFactor + ' al tamaño normalizado superior (' + P.art.replace('220', '450') + '.3(B)). El principal usa el secundario 480Y/277 V trifásico.'));
+    root.appendChild(h('p', { class: 'hint' }, R.secos.length
+      ? 'La carga de los transformadores secos ya está incluida en la del principal. Los factores de uso y diversidad del total se aplican solo al principal.'
+      : 'Ningún espacio va en 208/240 V.'));
   }
 
   /* ---------- Generador: cargas elegidas, % de uso y tamaño ---------- */
@@ -225,6 +252,7 @@
       filas.push([r.sec.nombre, 'Servicios', f(r.sv.ciLC), f(r.sv.ciAC), f(r.sv.ci), f(r.sv.cdLC), f(r.sv.cdAC), f(r.sv.cd)]);
     });
     filas.push(['PROYECTO', 'Total', f(T.ciLC), f(T.ciAC), f(T.ci), f(T.cdLC), f(T.cdAC), f(T.cd)]);
+    R.secos.forEach(t => filas.push(['PROYECTO', 'Transformador seco 480 V - ' + t.sis.n + ' (' + (t.tr.n > 1 ? t.tr.n + ' x ' : '') + f(t.tr.size) + ' kVA)', '', '', f(t.ci), '', '', f(t.cd)]));
     filas.push(['PROYECTO', 'Demanda final (uso ' + f(P.fUsoProy) + ' × diversidad ' + f(P.fCoinc) + ')', '', '', '', '', '', f(T.cdCoinc)]);
     C.descargar('relacion-de-cargas.csv', C.csv(filas), 'text/csv;charset=utf-8');
   }
