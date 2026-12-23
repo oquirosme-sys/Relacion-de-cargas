@@ -88,3 +88,9 @@ table.freeze2 { --f1:150px; --f2:170px; }
 .tipo-btn.on { border-color:var(--brand); background:var(--brand); color:var(--brand-ink); }
 
 .grid td.calc.corto { color:var(--warn); font-weight:600; white-space:nowrap; }
+.dato { display:inline-block; margin-right:1.4rem; } .grid tr.grupo td { font-weight:700; background:var(--line-2); }
+@page { size:letter landscape; margin:12mm; }
+@media print {
+  :root { --bg:#fff; --surface:#fff; --ink:#000; --muted:#333; --line:#999; --line-2:#eee; --calc:#fff; --input:#fff; }
+  .grid.res { font-size:8.5pt; width:100%; } .grid tr { break-inside:avoid; }
+}

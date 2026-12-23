@@ -56,6 +56,7 @@
     ['index.html', 'Proyecto y relación completa'],
     tipoDe(P).viv ? ['departamentos.html', tipoDe(P).viv] : null,
     ['servicios.html', tipoDe(P).sv],
+    P.tipoProyecto === 'comercial' ? ['memoria.html', 'Memoria de cálculo'] : null,
     ['parametros.html', 'Parámetros NEC']
   ].filter(Boolean);
 

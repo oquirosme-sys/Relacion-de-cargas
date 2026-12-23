@@ -579,5 +579,5 @@
   }
 
   g.NEC = { PERFILES, nuevosParams, escalonada, siguiente, calcDepto, calcServicio, dispositivos, lineas, conductor, SISTEMAS, sistemaPorVF, nombreSistema, calcElevadores, resumenDeptos, resumenServicios,
-    resumenProyecto, sistemaDe, transformador, multifamiliar, coincidencia, cargasGenerador, generador, selDefecto, GENERADORES, TABLA_42, TABLA_84, TABLA_44, TABLA_620, OCUP_NEC, BRK_NEC, BRK_EXCEL, TRAFOS_3F };
+    resumenProyecto, sistemaDe, transformador, multifamiliar, coincidencia, cargasGenerador, generador, selDefecto, AREAS_COMUNES, GENERADORES, TABLA_42, TABLA_84, TABLA_44, TABLA_620, OCUP_NEC, BRK_NEC, BRK_EXCEL, TRAFOS_3F };
 })(typeof window !== 'undefined' ? window : globalThis);
