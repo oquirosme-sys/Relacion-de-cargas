@@ -104,12 +104,23 @@
         f('A/A (HVAC)', art + '.60 / ' + art + '.50', T.ciAC, T.kwCiAC, C.pct(T.fdAC), T.kwCdAC, T.cdAC),
         f('TOTAL', '', T.ci, T.kwCi, C.pct(T.fd), T.kwCd, T.cd, true)))));
 
+    // Factores sobre las cargas totales: demanda final = demanda × uso × diversidad
+    const factor = (k, label) => {
+      const el = h('input', { type: 'number', class: 'num', min: 0, step: '0.05', placeholder: '1,00', value: P[k] === null || P[k] === undefined ? '' : P[k], 'aria-label': label,
+        onchange: () => { P[k] = el.value === '' ? 1 : Number(el.value); Store.save(); render(); } });
+      return h('label', null, h('span', null, label), el, h('small', { class: 'hint' }, 'criterio de proyecto (1 = sin reducción)'));
+    };
+    root.appendChild(h('div', { class: 'card form' },
+      factor('fUsoProy', 'Factor de uso'), factor('fCoinc', 'Factor de diversidad'),
+      h('label', null, h('span', null, 'Demanda final'), h('div', { class: 'static' }, h('b', null, fmt(T.cdCoinc, 2) + ' kVA / ' + fmt(T.kwCdCoinc, 2) + ' kW')),
+        h('small', { class: 'hint' }, fmt(T.cd, 2) + ' kVA × ' + fmt(T.fTotal, 2) + '. El transformador se escoge con este valor.'))));
+
     const tr = R.trafo;
     root.appendChild(h('div', { class: 'card kpis big' },
       h('span', null, 'Carga instalada total', h('b', null, fmt(T.ci, 1) + ' kVA')),
       h('span', null, 'Carga demandada total', h('b', null, fmt(T.cd, 1) + ' kVA')),
       h('span', null, 'Factor de demanda global', h('b', null, C.pct(T.fd))),
-      P.fCoinc !== 1 ? h('span', null, 'Demanda coincidente (× ' + fmt(P.fCoinc, 2) + ')', h('b', null, fmt(T.cdCoinc, 1) + ' kVA')) : null,
+      h('span', null, 'Demanda final (× uso × diversidad)', h('b', null, fmt(T.cdCoinc, 1) + ' kVA')),
       h('span', null, 'Transformación mínima (' + (Number(P.fases) === 3 ? 'trifásica' : 'equivalente') + ')', h('b', null, tr.n ? (tr.n > 1 ? tr.n + ' × ' : '') + fmt(tr.size, 1) + ' kVA' + (tr.n > 1 ? ' = ' + fmt(tr.total, 0) + ' kVA' : '') : '—'))));
 
     root.appendChild(h('p', { class: 'hint' }, 'Referencia de diseño · espacio mínimo de cuartos principales: cuarto eléctrico ' + fmt(P.cuartoElecM2, 1) + ' m² · cuarto de telecomunicaciones ' + fmt(P.cuartoTelM2, 1) + ' m² (no entra en los cálculos).'));
@@ -214,6 +225,7 @@
       filas.push([r.sec.nombre, 'Servicios', f(r.sv.ciLC), f(r.sv.ciAC), f(r.sv.ci), f(r.sv.cdLC), f(r.sv.cdAC), f(r.sv.cd)]);
     });
     filas.push(['PROYECTO', 'Total', f(T.ciLC), f(T.ciAC), f(T.ci), f(T.cdLC), f(T.cdAC), f(T.cd)]);
+    filas.push(['PROYECTO', 'Demanda final (uso ' + f(P.fUsoProy) + ' × diversidad ' + f(P.fCoinc) + ')', '', '', '', '', '', f(T.cdCoinc)]);
     C.descargar('relacion-de-cargas.csv', C.csv(filas), 'text/csv;charset=utf-8');
   }
 
