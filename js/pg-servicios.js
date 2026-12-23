@@ -2,6 +2,7 @@
    Cada espacio = área × % aplicado × densidades (VA/m²) por tipo de carga + cargas fijas (VA). */
 (function () {
   'use strict';
+  const monofasico = P => NEC.SISTEMAS.find(x => x.id === (P.sisMono || '220-1')).n.split(' ·')[0];
   const h = C.h, fmt = C.fmt;
   let elevRefs = [], elevTot = null;
 
@@ -18,8 +19,8 @@
 
     const com = P.tipoProyecto === 'comercial';
     if (com) root.appendChild(h('p', { class: 'hint' }, 'Carga global [W/m²]: densidad total del local (p. ej. 300 en restaurantes, 150 en locales sencillos). Reemplaza las densidades de alumbrado, contactos y A/A; escriba 0 para calcular por densidades. Se convierte a kVA con el factor de potencia del proyecto.'));
-    if (com) root.appendChild(h('p', { class: 'hint' }, 'Tensión automática de los locales: restaurantes y locales de más de 300 m² a 277/480 V trifásico; de 300 m² o menos a 120/240 V monofásico. En áreas comunes, estacionamientos y bombas van a 277/480 V (igual que los elevadores) y el resto a 120/240 V. Se puede cambiar en cada renglón.'));
-    if (com) root.appendChild(h('p', { class: 'hint' }, 'Interruptor de los locales: ' + P.brkLocalBT + ' A en 120/240 V y ' + P.brkLocal480 + ' A en 277/480 V (se cambia en Parámetros NEC; 0 = usar el calculado). “⚠ pide” indica que la carga calculada necesita uno mayor.'));
+    if (com) root.appendChild(h('p', { class: 'hint' }, 'Tensión automática de los locales: restaurantes y locales de más de 300 m² a 277/480 V trifásico; de 300 m² o menos a ' + monofasico(P) + ' monofásico. En áreas comunes, estacionamientos y bombas van a 277/480 V (igual que los elevadores) y el resto a ' + monofasico(P) + '. Se puede cambiar en cada renglón.'));
+    if (com) root.appendChild(h('p', { class: 'hint' }, 'Interruptor de los locales: ' + P.brkLocalBT + ' A en ' + monofasico(P) + ' y ' + P.brkLocal480 + ' A en 277/480 V (se cambia en Parámetros NEC; 0 = usar el calculado). “⚠ pide” indica que la carga calculada necesita uno mayor.'));
     root.appendChild(h('p', { class: 'hint' },
       'Cada renglón es un espacio: área × % aplicado × densidad de carga (VA/m²) de alumbrado, contactos UPS, contactos y A/A. Elija el tipo de espacio para cargar sus densidades por defecto (editables en Parámetros NEC) o escriba un valor propio en la celda. ' +
       '“% aplicado” escala el área o la densidad del espacio (100 % = completa). Equipos y especiales se capturan en VA. Los elevadores van en su propia tabla.'));

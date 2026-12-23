@@ -74,6 +74,10 @@
     root.appendChild(h('div', { class: 'card form' },
       h('label', null, h('span', null, 'Sistema eléctrico del proyecto'), selSis,
         h('small', { class: 'hint' }, 'Configuración de tensión y fases del alimentador. ' + (tipoActual === 'comercial' ? 'Cada local puede cambiarla en su renglón.' : 'Cada vivienda puede cambiarla en su caja.'))),
+      tipoActual !== 'comercial' ? null : h('label', null, h('span', null, 'Monofásico de locales y áreas comunes'),
+        h('select', { 'aria-label': 'Monofásico de locales y áreas comunes', onchange: e => { P.sisMono = e.target.value; Store.save(); render(); } },
+          NEC.SISTEMAS.filter(x => x.f === 1 && x.v < 480).map(x => h('option', { value: x.id, selected: x.id === (P.sisMono || '220-1') }, x.n))),
+        h('small', { class: 'hint' }, 'Tensión automática de los espacios en baja.')),
       h('label', null, h('span', null, 'Sistema activo'), h('div', { class: 'static' }, lblSis, tipoActual === 'comercial' ? ' · sistema principal del edificio' : ' · valor por defecto de las cajas de vivienda y de Servicios'))));
 
     const R = NEC.resumenProyecto(S.sectores, P), T = R.tot;
@@ -175,8 +179,8 @@
         R.secos.map(t => fila('Seco · ' + t.grupo + (t.n === null ? '' : ' (' + t.n + (t.n === 1 ? ' espacio)' : ' espacios)')), '480 V – ' + t.sis.n, t.cdF, t.tr, prot(t.pri), t.sec2))))));
     root.appendChild(h('p', { class: 'hint' }, 'Protecciones: corriente nominal del transformador × ' + P.protFactor + ' al tamaño normalizado superior (' + P.art.replace('220', '450') + '.3(B)). El principal usa el secundario 480Y/277 V trifásico.'));
     root.appendChild(h('p', { class: 'hint' }, R.secos.length
-      ? 'La carga de los transformadores secos ya está incluida en la del principal. Los locales en 208/240 V van en un solo seco. De las áreas comunes (con elevadores), el ' + P.pctComun480 + ' % sale directo del principal a 480 V y el resto se reparte en ' + P.nSecosComun + ' secos. Las demás cargas a 480 V salen del principal. El principal usa los factores del total y los secos los suyos.'
-      : 'Ningún espacio va en 208/240 V.'));
+      ? 'La carga de los transformadores secos ya está incluida en la del principal. Los locales en baja tensión van en un solo seco. De las áreas comunes (con elevadores), el ' + P.pctComun480 + ' % sale directo del principal a 480 V y el resto se reparte en ' + P.nSecosComun + ' secos. Las demás cargas a 480 V salen del principal. El principal usa los factores del total y los secos los suyos.'
+      : 'Ningún espacio va en baja tensión.'));
   }
 
   /* ---------- Generador: cargas elegidas, % de uso y tamaño ---------- */

@@ -16,7 +16,8 @@
     const S = Store.state, P = S.params;
     const R = NEC.resumenProyecto(S.sectores, P), T = R.tot;
 
-    root.appendChild(h('div', { class: 'toolbar no-print' }, h('button', { class: 'btn primary', onclick: () => window.print() }, 'Imprimir / PDF')));
+    root.appendChild(h('div', { class: 'toolbar no-print' }, h('button', { class: 'btn primary', onclick: () => window.print() }, 'Imprimir / PDF'),
+      h('button', { class: 'btn', onclick: () => C.descargar('memoria-de-calculo.dxf', aDXF(root), 'application/dxf') }, 'Exportar a CAD (DXF)')));
     root.appendChild(h('h2', null, 'Memoria de cálculo de cargas eléctricas'));
     root.appendChild(h('p', null, [
       ['Proyecto', S.proyecto.nombre], ['Ubicación', S.proyecto.ubicacion], ['Fecha', S.proyecto.fecha], ['Elaboró', S.proyecto.responsable],
@@ -126,6 +127,76 @@
       h('span', { class: 'dato' }, h('b', null, 'Mínimo requerido (FP ' + fmt(G.fp, 2) + '): '), fmt(G.kvaMin, 1) + ' kVA'),
       h('span', { class: 'dato' }, h('b', null, 'Generador: '), g.n ? (g.n > 1 ? g.n + ' × ' : '') + fmt(g.size, 0) + ' kVA' : '—'),
       h('span', { class: 'dato' }, h('b', null, 'Carga del generador: '), g.total ? C.pct(G.uso) : '—')));
+  }
+
+  /* ---------- Exportar a CAD: títulos, datos y tablas de la memoria como líneas y textos (DXF R12, unidades = mm de papel) ---------- */
+  /* Texto a bytes Windows-1252. */
+  function ansi(t) {
+    const extra = { 0x2013: 0x96, 0x2014: 0x97, 0x2018: 0x91, 0x2019: 0x92, 0x201C: 0x93, 0x201D: 0x94, 0x2026: 0x85 };
+    return Uint8Array.from(t, c => { const u = c.charCodeAt(0); return u < 256 ? u : extra[u] || 63; });
+  }
+
+  function aDXF(root) {
+    const ALTO = 2.5, FILA = 5, MARGEN = 1.5, ANCHO_LETRA = 0.9 * ALTO;
+    const ent = [];
+    const g = (...pares) => { for (let i = 0; i < pares.length; i += 2) ent.push(pares[i], pares[i + 1]); };
+    const n = v => v.toFixed(3);
+    // El archivo va en ANSI 1252, que todo CAD lee: aquí solo se quitan saltos de línea
+    // Las fuentes SHX de CAD no traen estos signos: se cambian por su equivalente simple
+    const limpio = t => String(t).replace(/[·–—]/g, '-').replace(/²/g, '2').replace(/×/g, 'x').replace(/\s+/g, ' ').trim();
+    const linea = (x1, y1, x2, y2) => g(0, 'LINE', 8, 'TABLA', 10, n(x1), 20, n(y1), 11, n(x2), 21, n(y2));
+    const texto = (x, y, t, capa, alto, derecha) => {
+      if (!String(t).trim()) return;
+      g(0, 'TEXT', 8, capa, 10, n(x), 20, n(y), 40, n(alto || ALTO), 41, 0.8, 1, limpio(t));
+      if (derecha) g(72, 2, 11, n(x), 21, n(y));
+    };
+
+    let y = 0;
+    const tabla = el => {
+      const filas = [...el.querySelectorAll('tr')].map(tr => ({
+        cab: !!tr.closest('thead'),
+        celdas: [...tr.cells].map(c => ({ t: c.textContent.replace(/\s+/g, ' ').trim(), span: c.colSpan || 1, der: c.classList.contains('r') }))
+      }));
+      const anchos = [];
+      filas.forEach(f => {
+        let col = 0;
+        f.celdas.forEach(c => {
+          if (c.span === 1) anchos[col] = Math.max(anchos[col] || 12, c.t.length * ANCHO_LETRA + 2 * MARGEN);
+          col += c.span;
+        });
+      });
+      const x = [0];
+      anchos.forEach(a => x.push(x[x.length - 1] + a));
+      const total = x[x.length - 1];
+      linea(0, y, total, y);
+      filas.forEach(f => {
+        let col = 0;
+        linea(0, y, 0, y - FILA);
+        f.celdas.forEach(c => {
+          const ini = x[col], fin = x[col + c.span];
+          texto(c.der ? fin - MARGEN : ini + MARGEN, y - FILA + (FILA - ALTO) / 2, c.t, f.cab ? 'TITULO' : 'TEXTO', ALTO, c.der);
+          linea(fin, y, fin, y - FILA);
+          col += c.span;
+        });
+        y -= FILA;
+        linea(0, y, total, y);
+      });
+      y -= FILA;
+    };
+
+    [...root.children].forEach(el => {
+      if (el.classList.contains('toolbar')) return;
+      if (el.classList.contains('tablewrap')) { tabla(el); return; }
+      const titulo = /^H[1-4]$/.test(el.tagName), alto = titulo ? (el.tagName === 'H2' ? 5 : 3.5) : ALTO;
+      const partes = el.querySelectorAll('.dato').length ? [...el.querySelectorAll('.dato')] : [el];
+      partes.forEach(p => { y -= alto + 2.5; texto(0, y, p.textContent, titulo ? 'TITULO' : 'TEXTO', alto); });
+      y -= 2.5;
+    });
+
+    const capa = (nombre, color) => [0, 'LAYER', 2, nombre, 70, 0, 62, color, 6, 'CONTINUOUS'];
+    return ansi([0, 'SECTION', 2, 'HEADER', 9, '$ACADVER', 1, 'AC1009', 9, '$DWGCODEPAGE', 3, 'ANSI_1252', 0, 'ENDSEC',
+      0, 'SECTION', 2, 'TABLES', 0, 'TABLE', 2, 'LAYER', 70, 3, ...capa('TABLA', 8), ...capa('TEXTO', 7), ...capa('TITULO', 4), 0, 'ENDTAB', 0, 'ENDSEC',
+      0, 'SECTION', 2, 'ENTITIES', ...ent, 0, 'ENDSEC', 0, 'EOF', ''].join('\r\n'));
   }
 
   C.init('memoria.html', render);
