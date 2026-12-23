@@ -172,10 +172,10 @@
       h('thead', null, h('tr', null, ['Transformador', 'Relación', 'Demanda con factores [kVA]', 'Tamaño mínimo', 'Protección primaria', 'Protección secundaria'].map(x => h('th', { class: 'calc' }, x)))),
       h('tbody', null,
         fila('Principal (toda la carga)', (P.kvPrim ? fmt(P.kvPrim, 1) + ' kV' : 'Media tensión') + ' – 480Y/277 V', R.tot.cdCoinc, R.trafo, 'En media tensión (distribuidora)', R.principal),
-        R.secos.map(t => fila('Seco · ' + t.sec + ' (' + t.n + (t.n === 1 ? ' espacio)' : ' espacios)'), '480 V – ' + t.sis.n, t.cdF, t.tr, prot(t.pri), t.sec2))))));
+        R.secos.map(t => fila('Seco · ' + t.grupo + (t.n === null ? '' : ' (' + t.n + (t.n === 1 ? ' espacio)' : ' espacios)')), '480 V – ' + t.sis.n, t.cdF, t.tr, prot(t.pri), t.sec2))))));
     root.appendChild(h('p', { class: 'hint' }, 'Protecciones: corriente nominal del transformador × ' + P.protFactor + ' al tamaño normalizado superior (' + P.art.replace('220', '450') + '.3(B)). El principal usa el secundario 480Y/277 V trifásico.'));
     root.appendChild(h('p', { class: 'hint' }, R.secos.length
-      ? 'La carga de los transformadores secos ya está incluida en la del principal. Sale un seco por nivel y sistema. El principal usa los factores del total y los secos los suyos.'
+      ? 'La carga de los transformadores secos ya está incluida en la del principal. Los locales en 208/240 V van en un solo seco. De las áreas comunes (con elevadores), el ' + P.pctComun480 + ' % sale directo del principal a 480 V y el resto se reparte en ' + P.nSecosComun + ' secos. Las demás cargas a 480 V salen del principal. El principal usa los factores del total y los secos los suyos.'
       : 'Ningún espacio va en 208/240 V.'));
   }
 
@@ -257,7 +257,7 @@
       filas.push([r.sec.nombre, 'Servicios', f(r.sv.ciLC), f(r.sv.ciAC), f(r.sv.ci), f(r.sv.cdLC), f(r.sv.cdAC), f(r.sv.cd)]);
     });
     filas.push(['PROYECTO', 'Total', f(T.ciLC), f(T.ciAC), f(T.ci), f(T.cdLC), f(T.cdAC), f(T.cd)]);
-    R.secos.forEach(t => filas.push([t.sec, 'Transformador seco 480 V - ' + t.sis.n + ' (' + (t.tr.n > 1 ? t.tr.n + ' x ' : '') + f(t.tr.size) + ' kVA)', '', '', f(t.ci), '', '', f(t.cd)]));
+    R.secos.forEach(t => filas.push(['PROYECTO', 'Transformador seco ' + t.grupo + ' 480 V - ' + t.sis.n + ' (' + (t.tr.n > 1 ? t.tr.n + ' x ' : '') + f(t.tr.size) + ' kVA)', '', '', f(t.ci), '', '', f(t.cd)]));
     filas.push(['PROYECTO', 'Demanda final (uso ' + f(P.fUsoProy) + ' × diversidad ' + f(P.fCoinc) + ')', '', '', '', '', '', f(T.cdCoinc)]);
     C.descargar('relacion-de-cargas.csv', C.csv(filas), 'text/csv;charset=utf-8');
   }

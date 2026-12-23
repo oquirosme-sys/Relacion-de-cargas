@@ -59,6 +59,10 @@
         ['fCoinc', 'Factor de diversidad de las cargas totales', '', 'criterio de proyecto (1 = sin reducción)'],
         ['fUsoSeco', 'Factor de uso de transformadores secos y de sector', '', 'criterio de proyecto (1 = sin reducción)'],
         ['fDivSeco', 'Factor de diversidad de transformadores secos y de sector', '', 'criterio de proyecto (1 = sin reducción)'],
+        ['brkLocalBT', 'Interruptor de local en 208/240 V (0 = calculado)', 'A', 'solicitud del cliente'],
+        ['brkLocal480', 'Interruptor de local en 277/480 V (0 = calculado)', 'A', 'solicitud del cliente'],
+        ['pctComun480', 'Áreas comunes que salen directo a 480 V', '%', 'parqueos, bombas, elevadores'],
+        ['nSecosComun', 'Transformadores secos de áreas comunes', 'n.º', 'se reparte el resto (máx. 8)'],
         ['pf', 'Factor de potencia', '', 'kW = kVA × FP']]],
       ['Servicios: factores de demanda por tipo de carga (valor por defecto)', [
         ['fdLuz', 'Alumbrado', '', 'Tabla ' + art + '.42 (otros = 100 %)'],

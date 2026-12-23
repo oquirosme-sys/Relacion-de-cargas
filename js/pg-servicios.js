@@ -19,6 +19,7 @@
     const com = P.tipoProyecto === 'comercial';
     if (com) root.appendChild(h('p', { class: 'hint' }, 'Carga global [W/m²]: densidad total del local (p. ej. 300 en restaurantes, 150 en locales sencillos). Reemplaza las densidades de alumbrado, contactos y A/A; escriba 0 para calcular por densidades. Se convierte a kVA con el factor de potencia del proyecto.'));
     if (com) root.appendChild(h('p', { class: 'hint' }, 'Tensión automática de los locales: restaurantes y locales de más de 300 m² a 277/480 V trifásico; de 300 m² o menos a 120/240 V monofásico. En áreas comunes, estacionamientos y bombas van a 277/480 V (igual que los elevadores) y el resto a 120/240 V. Se puede cambiar en cada renglón.'));
+    if (com) root.appendChild(h('p', { class: 'hint' }, 'Interruptor de los locales: ' + P.brkLocalBT + ' A en 120/240 V y ' + P.brkLocal480 + ' A en 277/480 V (se cambia en Parámetros NEC; 0 = usar el calculado). “⚠ pide” indica que la carga calculada necesita uno mayor.'));
     root.appendChild(h('p', { class: 'hint' },
       'Cada renglón es un espacio: área × % aplicado × densidad de carga (VA/m²) de alumbrado, contactos UPS, contactos y A/A. Elija el tipo de espacio para cargar sus densidades por defecto (editables en Parámetros NEC) o escriba un valor propio en la celda. ' +
       '“% aplicado” escala el área o la densidad del espacio (100 % = completa). Equipos y especiales se capturan en VA. Los elevadores van en su propia tabla.'));
@@ -92,6 +93,11 @@
         o.hvac.textContent = fmt(c.hvac / 1000, 3); o.eqesp.textContent = fmt((c.eq + c.esp) / 1000, 3); o.ci.textContent = fmt(c.ci / 1000, 3);
         o.iInst.textContent = fmt(c.iInst, 1); o.iProt.textContent = fmt(c.iProt, 1); o.brk.textContent = c.brk === null ? 'excede tabla' : c.brk + ' A · ' + (Number(c.f) === 3 ? '3P' : '2P');
         o.brk.title = NEC.nombreSistema(c.v, c.f);
+        o.brk.classList.toggle('corto', c.corto);
+        if (c.corto) {
+          o.brk.textContent += ' ⚠ pide ' + (c.brkCalc === null ? 'más' : c.brkCalc + ' A');
+          o.brk.title += ' · El interruptor fijado no cubre la carga calculada (' + fmt(c.iProt, 1) + ' A).';
+        }
         if (com) { const a = NEC.sistemaDe(Object.assign({}, x.r, { sis: '' }), P); x.ins.sis.options[0].textContent = 'Automática: ' + NEC.nombreSistema(a.v, a.f); }
         x.ins.dLuz.placeholder = fmt(c.dLuz, 1); x.ins.dUps.placeholder = fmt(c.dUps, 1); x.ins.dRec.placeholder = fmt(c.dRec, 1); x.ins.dHvac.placeholder = fmt(c.dHvac, 1);
         x.tr.classList.toggle('off', x.r.incl === false);
